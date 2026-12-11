@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210"
+     width="400" height="210" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6eedf"/>
+      <stop offset="1" stop-color="#f1e0c5"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="210" fill="url(#bg)"/>
+  <circle cx="338" cy="34" r="56" fill="#faf7f0" opacity="0.45"/>
+  <circle cx="46" cy="190" r="44" fill="#faf7f0" opacity="0.35"/>
+  <ellipse cx="200" cy="178" rx="92" ry="11" fill="#2d6a4f" opacity="0.13"/>
+  <path d="M92 104 Q200 200 308 104 Z" fill="#faf7f0"/>
+  <path d="M92 104 Q200 200 308 104 Z" fill="#2d6a4f" opacity="0.07"/>
+  <ellipse cx="200" cy="104" rx="108" ry="24" fill="#b68741"/>
+  <ellipse cx="200" cy="101" rx="99" ry="20" fill="#d9a14e"/>
+  <ellipse cx="200" cy="98" rx="80" ry="13" fill="#eeb155" opacity="0.5"/>
+  <g transform="translate(0,-36)">
+  <ellipse cx="166" cy="130" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(-45 166 130)"/>
+  <ellipse cx="186" cy="139" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(-8 186 139)"/>
+  <ellipse cx="210" cy="128" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(29 210 128)"/>
+  <ellipse cx="232" cy="137" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(-24 232 137)"/>
+  <ellipse cx="196" cy="125" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(13 196 125)"/>
+  <ellipse cx="220" cy="144" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(-40 220 144)"/>
+  <ellipse cx="176" cy="146" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(-3 176 146)"/>
+  <ellipse cx="244" cy="128" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(34 244 128)"/>
+  <ellipse cx="154" cy="138" rx="7" ry="4" fill="#faf7f0" opacity="0.9" transform="rotate(-19 154 138)"/>
+  <circle cx="202" cy="134" r="6" fill="#e2744f"/>
+  <circle cx="228" cy="126" r="5" fill="#6aa96f"/>
+  <path d="M192 92 q-9 -16 0 -30 q9 -14 0 -28" stroke="#faf7f0" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.65"/>
+  </g>
+</svg>

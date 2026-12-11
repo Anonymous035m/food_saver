@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Profile — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('prof.title') }}</h1>
+</div>
+
+<!-- ── Identity ────────────────────────────────────────────────── -->
+<div class="card card-pad-lg">
+  <div class="profile-head">
+    <div class="avatar" aria-hidden="true">{{ current_user['name'][0]|upper }}</div>
+    <div>
+      <h2>{{ current_user['name'] }}</h2>
+      <p class="muted">{{ current_user['email'] }}</p>
+      <p class="muted small">{{ t('prof.member_since') }} {{ current_user['created_at'][:10] }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Impact numbers ──────────────────────────────────────────── -->
+<section class="section">
+  <div class="section-title"><h2>{{ t('prof.impact') }}</h2></div>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">{{ t('prof.items_tracked') }}</div>
+      <div class="stat-value">{{ stats.all_items|length }}</div>
+      <div class="stat-note">{{ t('prof.all_time') }}</div>
+    </div>
+    <div class="stat-card is-good">
+      <div class="stat-label">{{ t('prof.rescued') }}</div>
+      <div class="stat-value">{{ stats.rescued_count }}</div>
+      <div class="stat-note">{{ t('prof.rescued_note') }}</div>
+    </div>
+    <div class="stat-card is-good">
+      <div class="stat-label">{{ t('prof.shared') }}</div>
+      <div class="stat-value">{{ stats.shared_count }}</div>
+      <div class="stat-note">{{ t('prof.shared_note') }}</div>
+    </div>
+    <div class="stat-card is-good">
+      <div class="stat-label">{{ t('prof.money_saved') }}</div>
+      <div class="stat-value">₹{{ '%.0f'|format(stats.money_saved) }}</div>
+      <div class="stat-note">{{ t('prof.money_saved_note') }}</div>
+    </div>
+    <div class="stat-card is-danger">
+      <div class="stat-label">{{ t('prof.wasted') }}</div>
+      <div class="stat-value">₹{{ '%.0f'|format(stats.money_wasted) }}</div>
+      <div class="stat-note">{{ t('prof.wasted_note') }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Waste reduction ─────────────────────────────────────────── -->
+<section class="section">
+  <div class="card card-pad-lg">
+    <div class="flex-between">
+      <div>
+        <h2>{{ t('prof.waste_reduction') }}</h2>
+        <p class="muted small mt-1">{{ t('prof.outcome_summary').format(decided=stats.consumed_count + stats.expired_count, used=stats.consumed_count) }}</p>
+      </div>
+      <div style="font-family:var(--font-display);font-size:2.4rem;font-weight:700;color:var(--forest-green)">
+        {{ stats.waste_reduction }}%
+      </div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" style="width: {{ stats.waste_reduction }}%"></div>
+    </div>
+
+    <p class="muted small mt-2">
+      {% if stats.consumed_count + stats.expired_count == 0 %}{{ t('prof.advice_none') }}
+      {% elif stats.waste_reduction >= 80 %}{{ t('prof.advice_high') }}
+      {% elif stats.waste_reduction >= 50 %}{{ t('prof.advice_mid') }}
+      {% else %}{{ t('prof.advice_low') }}{% endif %}
+    </p>
+
+    <p class="muted small mt-2">{{ t('prof.pending_note') }}</p>
+  </div>
+</section>
+
+<div class="mt-3">
+  <a class="btn btn-outline" href="{{ url_for('auth.logout') }}">{{ t('nav.logout') }}</a>
+</div>
+{% endblock %}

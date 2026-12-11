@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{# "with context" is required: an imported macro does not receive the#}
+{# template context by default, so t() would be undefined inside it.    #}
+{% from '_macros.html' import alert_text with context %}
+{% block title %}Dashboard — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('dash.hello') }}, {{ current_user['name'].split()[0] }}</h1>
+    <p>
+      {% if stats.expiring_count and stats.expired_count %}
+        {{ t('dash.needs_attention').format(expiring=stats.expiring_count, expired=stats.expired_count) }}
+      {% elif stats.expiring_count %}
+        {{ t('dash.expiring_only').format(expiring=stats.expiring_count) }}
+      {% elif stats.expired_count %}
+        {{ t('dash.expired_only').format(expired=stats.expired_count) }}
+      {% else %}
+        {{ t('dash.all_fresh') }}
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('inventory.add') }}">+ {{ t('btn.add_food') }}</a>
+</div>
+
+<!-- ── Summary cards ───────────────────────────────────────────── -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">{{ t('stat.total_items') }}</div>
+    <div class="stat-value">{{ stats.total_items }}</div>
+    <div class="stat-note">{{ t('stat.total_items_note') }}</div>
+  </div>
+
+  <div class="stat-card is-warn">
+    <div class="stat-label">{{ t('stat.expiring_soon') }}</div>
+    <div class="stat-value">{{ stats.expiring_count }}</div>
+    <div class="stat-note">{{ t('stat.expiring_soon_note') }}</div>
+  </div>
+
+  <div class="stat-card is-danger">
+    <div class="stat-label">{{ t('stat.expired_items') }}</div>
+    <div class="stat-value">{{ stats.expired_count }}</div>
+    <div class="stat-note">{{ t('stat.expired_items_note') }}</div>
+  </div>
+
+  <div class="stat-card is-good">
+    <div class="stat-label">{{ t('stat.food_rescued') }}</div>
+    <div class="stat-value">{{ stats.rescued_count }}</div>
+    <div class="stat-note">{{ t('stat.food_rescued_note') }}</div>
+  </div>
+
+  <div class="stat-card is-good">
+    <div class="stat-label">{{ t('stat.money_saved') }}</div>
+    <div class="stat-value">₹{{ '%.0f'|format(stats.money_saved) }}</div>
+    <div class="stat-note">{{ t('stat.money_saved_note') }}</div>
+  </div>
+</div>
+
+<!-- ── Expiring soon ───────────────────────────────────────────── -->
+<section class="section">
+  <div class="flex-between mb-2">
+    <h2>{{ t('dash.expiring_title') }}</h2>
+    <a class="small" href="{{ url_for('inventory.index') }}">{{ t('dash.view_all') }} →</a>
+  </div>
+
+  {% if attention %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ t('table.food') }}</th>
+            <th>{{ t('table.quantity') }}</th>
+            <th>{{ t('table.expiry_date') }}</th>
+            <th>{{ t('table.status') }}</th>
+            <th class="text-right">{{ t('table.action') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in attention %}
+          <tr>
+            <td>
+              <div class="cell-name">{{ item.name }}</div>
+              <div class="cell-sub">{{ t('cat.' ~ item.category) }} · {{ t('store.' ~ item.storage_location) }}</div>
+            </td>
+            <td>{{ item.quantity|round(2)|int if item.quantity == item.quantity|round(0) else item.quantity }} {{ item.unit }}</td>
+            <td>
+              {{ item.expiry_date }}
+              <div class="cell-sub">{{ item.days_text }}</div>
+            </td>
+            <td><span class="pill pill-{{ item.status }}">{{ t('status.' ~ item.status) }}</span></td>
+            <td>
+              <div class="cell-actions">
+                <form method="post" action="{{ url_for('inventory.mark_used', item_id=item.id) }}" class="inline-form">
+                  <button class="btn btn-secondary btn-sm" type="submit">{{ t('btn.mark_used') }}</button>
+                </form>
+                <a class="btn btn-outline btn-sm" href="{{ url_for('community.share') }}">{{ t('btn.share') }}</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon" aria-hidden="true">🥬</div>
+      <h3>{{ t('dash.nothing_expiring') }}</h3>
+      <p>{{ t('dash.nothing_expiring_text') }}</p>
+    </div>
+  {% endif %}
+</section>
+
+<!-- ── Analytics ───────────────────────────────────────────────── -->
+<section class="section">
+  <div class="section-title"><h2>{{ t('dash.charts_title') }}</h2></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>{{ t('chart.freshness') }}</h3>
+      <div class="chart-holder"><canvas id="statusChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>{{ t('chart.by_category') }}</h3>
+      <div class="chart-holder"><canvas id="categoryChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>{{ t('chart.money') }}</h3>
+      <div class="chart-holder"><canvas id="moneyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>{{ t('chart.storage') }}</h3>
+      <div class="chart-holder"><canvas id="storageChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Recent alerts ───────────────────────────────────────────── -->
+{% if notifications %}
+<section class="section">
+  <div class="flex-between mb-2">
+    <h2>{{ t('dash.recent_alerts') }}</h2>
+    <a class="small" href="{{ url_for('main.notifications') }}">{{ t('dash.all_alerts') }} →</a>
+  </div>
+  <div class="note-list">
+    {% for note in notifications %}
+      <div class="note type-{{ note['type'] }} {% if not note['is_read'] %}unread{% endif %}">
+        <span class="note-icon" aria-hidden="true">
+          {%- if note['type'] == 'expired' -%}🔴
+          {%- elif note['type'] == 'rescue' -%}🤝
+          {%- else -%}🟡{%- endif -%}
+        </span>
+        <div class="note-body">
+          <div>{{ alert_text(note) }}</div>
+          <div class="note-time">{{ note['created_at'][:16] }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

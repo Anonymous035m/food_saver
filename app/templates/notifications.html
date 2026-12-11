@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{# "with context" is required: an imported macro does not receive the#}
+{# template context by default, so t() would be undefined inside it.    #}
+{% from '_macros.html' import alert_text with context %}
+{% block title %}Alerts — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('alert.title') }}</h1>
+    <p>{{ t('alert.sub') }}</p>
+  </div>
+  {% if notifications %}
+    <form method="post" action="{{ url_for('main.mark_all_read') }}">
+      <button class="btn btn-outline" type="submit">{{ t('btn.mark_all_read') }}</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+  <div class="note-list">
+    {% for note in notifications %}
+      <div class="note type-{{ note['type'] }} {% if not note['is_read'] %}unread{% endif %}">
+        <span class="note-icon" aria-hidden="true">
+          {%- if note['type'] == 'expired' -%}🔴
+          {%- elif note['type'] == 'expiring_tomorrow' -%}🟡
+          {%- elif note['type'] == 'rescue' -%}🤝
+          {%- else -%}🟡{%- endif -%}
+        </span>
+
+        <div class="note-body">
+          <div>{{ alert_text(note) }}</div>
+          <div class="note-time">
+            {{ note['created_at'][:16] }}
+            {% if not note['is_read'] %} · <strong>{{ t('alert.new') }}</strong>{% endif %}
+          </div>
+        </div>
+
+        {% if not note['is_read'] %}
+          <form method="post" action="{{ url_for('main.mark_read', note_id=note['id']) }}" class="inline-form">
+            <button class="btn btn-outline btn-sm" type="submit">{{ t('btn.mark_read') }}</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon" aria-hidden="true">🔔</div>
+    <h3>{{ t('alert.none') }}</h3>
+    <p>{{ t('alert.none_text') }}</p>
+    <a class="btn btn-primary mt-2" href="{{ url_for('inventory.index') }}">{{ t('alert.view_inventory') }}</a>
+  </div>
+{% endif %}
+{% endblock %}

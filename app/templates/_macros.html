@@ -1,0 +1,10 @@
+{# Rebuilds an expiry alert in the reader's language from `type` + `subject`.
+   Falls back to the stored English `message` for alert types that embed more
+   than one name (community rescue notices), which are not template-rebuildable. #}
+{% macro alert_text(note) -%}
+  {%- if note['subject'] and note['type'] in ('expired', 'expiring_tomorrow', 'expiring_soon') -%}
+    {{ t('note.' ~ note['type']).format(subject=note['subject']) }}
+  {%- else -%}
+    {{ note['message'] }}
+  {%- endif -%}
+{%- endmacro %}

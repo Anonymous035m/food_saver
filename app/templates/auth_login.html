@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <h1>{{ t('auth.welcome_back') }}</h1>
+      <p>{{ t('auth.login_sub') }}</p>
+    </div>
+
+    {# Demo credentials, so a marker or interviewer can get in immediately. #}
+    <div class="demo-hint">
+      <strong>{{ t('auth.demo_account') }}</strong> <code>priya@example.com</code> / <code>password123</code>
+    </div>
+
+    <form method="post" novalidate>
+      <div class="form-group">
+        <label for="email">{{ t('auth.email') }}</label>
+        <input type="email" id="email" name="email" value="{{ email }}" required autofocus>
+      </div>
+
+      <div class="form-group mt-2">
+        <label for="password">{{ t('auth.password') }}</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block mt-3">{{ t('auth.login_button') }}</button>
+    </form>
+
+    <p class="auth-foot">
+      {{ t('auth.new_here') }} <a href="{{ url_for('auth.signup') }}">{{ t('auth.create_account') }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

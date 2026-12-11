@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sign up — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <h1>{{ t('auth.create_account') }}</h1>
+      <p>{{ t('auth.signup_sub') }}</p>
+    </div>
+
+    <form method="post" novalidate>
+      <div class="form-group">
+        <label for="name">{{ t('auth.name') }}</label>
+        <input type="text" id="name" name="name" value="{{ name }}" required autofocus>
+      </div>
+
+      <div class="form-group mt-2">
+        <label for="email">{{ t('auth.email') }}</label>
+        <input type="email" id="email" name="email" value="{{ email }}" required>
+      </div>
+
+      <div class="form-group mt-2">
+        <label for="password">{{ t('auth.password') }} <span class="label-hint">{{ t('auth.password_hint') }}</span></label>
+        <input type="password" id="password" name="password" minlength="6" required>
+      </div>
+
+      <div class="form-group mt-2">
+        <label for="confirm_password">{{ t('auth.confirm_password') }}</label>
+        <input type="password" id="confirm_password" name="confirm_password" minlength="6" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block mt-3">{{ t('auth.signup_button') }}</button>
+    </form>
+
+    <p class="auth-foot">
+      {{ t('auth.have_account') }} <a href="{{ url_for('auth.login') }}">{{ t('auth.login_button') }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

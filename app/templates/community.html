@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Community Food Rescue — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('comm.title') }}</h1>
+    <p>{{ t('comm.sub') }}</p>
+  </div>
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+    <a class="btn btn-outline" href="{{ url_for('community.my_requests') }}">{{ t('comm.my_requests') }}</a>
+    <a class="btn btn-primary" href="{{ url_for('community.share') }}">+ {{ t('btn.share_food') }}</a>
+  </div>
+</div>
+
+<form class="filter-bar" method="get" data-autosubmit>
+  <div class="form-group">
+    <label for="q">{{ t('inv.search') }}</label>
+    {# autocomplete="off" — see the note on the inventory search box. #}
+    <input type="text" id="q" name="q" value="{{ filters.q }}" autocomplete="off"
+           placeholder="{{ t('comm.search_placeholder') }}">
+  </div>
+  <div class="form-group">
+    <label for="category">{{ t('inv.category') }}</label>
+    <select id="category" name="category">
+      <option value="">{{ t('inv.all_categories') }}</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ t('cat.' ~ c) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group" style="flex:0 0 auto">
+    <label>&nbsp;</label>
+    <div style="display:flex;gap:.5rem">
+      <button class="btn btn-primary" type="submit">{{ t('btn.search') }}</button>
+      <a class="btn btn-outline" href="{{ url_for('community.index') }}">{{ t('btn.reset') }}</a>
+    </div>
+  </div>
+</form>
+
+{% if shares %}
+  <div class="card-grid">
+    {% for share in shares %}
+      <div class="share-card">
+        <div class="share-img">
+          {% if share.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' ~ share.image_filename) }}"
+                 alt="{{ share.food_name }}" loading="lazy">
+          {% else %}
+            <span aria-hidden="true">🥗</span>
+          {% endif %}
+        </div>
+
+        <div class="share-body">
+          <div class="flex-between">
+            <h3>{{ share.food_name }}</h3>
+            <span class="pill pill-{{ share.status }}">{{ t('state.' ~ share.status) }}</span>
+          </div>
+
+          <div class="share-meta">
+            <span>📦 {{ share.quantity }} · {{ t('cat.' ~ share.category) }}</span>
+            <span>📍 {{ share.pickup_location }}</span>
+            <span>🗓 {{ t('comm.best_before') }} {{ share.expiry_date }} — {{ share.days_text }}</span>
+            <span>👤 {{ t('comm.shared_by') }} {{ share.donor_name }}</span>
+          </div>
+
+          {% if share.description %}
+            <p class="small muted">{{ share.description }}</p>
+          {% endif %}
+
+          <div class="share-foot">
+            {% if share.user_id == current_user['id'] %}
+              <span class="muted small">{{ t('comm.your_listing') }}</span>
+            {% elif share.id in my_requests %}
+              <span class="pill pill-requested">{{ t('comm.you_requested') }}</span>
+            {% else %}
+              <form method="post" action="{{ url_for('community.request_food', share_id=share.id) }}">
+                <input type="hidden" name="message" value="I would like to collect this.">
+                <button class="btn btn-primary btn-sm btn-block" type="submit">{{ t('btn.request_food') }}</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon" aria-hidden="true">🤝</div>
+    <h3>{{ t('comm.nothing_available') }}</h3>
+    <p>{{ t('comm.nothing_available_text') }}</p>
+    <a class="btn btn-primary mt-2" href="{{ url_for('community.share') }}">+ {{ t('btn.share_food') }}</a>
+  </div>
+{% endif %}
+{% endblock %}

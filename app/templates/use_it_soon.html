@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Use It Soon — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('soon.title') }}</h1>
+    <p>{{ t('soon.sub') }}</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('inventory.index') }}">{{ t('soon.all_inventory') }}</a>
+</div>
+
+<!-- ── Food needing attention ──────────────────────────────────── -->
+{% if urgent %}
+  <div class="card-grid">
+    {% for item in urgent %}
+      <div class="card">
+        <div class="flex-between">
+          <h3>{{ item.name }}</h3>
+          <span class="pill pill-{{ item.status }}">{{ t('status.' ~ item.status) }}</span>
+        </div>
+        <p class="muted small mt-1">
+          {{ item.quantity|round(2)|int if item.quantity == item.quantity|round(0) else item.quantity }}
+          {{ item.unit }} · {{ t('store.' ~ item.storage_location) }}
+        </p>
+        <p class="small mt-1"><strong>{{ item.days_text }}</strong> — expires {{ item.expiry_date }}</p>
+        <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
+          <form method="post" action="{{ url_for('inventory.mark_used', item_id=item.id) }}" class="inline-form">
+            <button class="btn btn-secondary btn-sm" type="submit">{{ t('btn.mark_used') }}</button>
+          </form>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('community.share') }}">{{ t('soon.share_it') }}</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon" aria-hidden="true">✅</div>
+    <h3>{{ t('soon.nothing_urgent') }}</h3>
+    <p>{{ t('soon.nothing_urgent_text') }}</p>
+  </div>
+{% endif %}
+
+<!-- ── Recipe suggestions ──────────────────────────────────────── -->
+{% if suggestions %}
+<section class="section">
+  <div class="section-title"><h2>{{ t('soon.recipes_title') }}</h2></div>
+  <p class="muted mb-2">
+    {{ t('soon.recipes_sub') }}
+  </p>
+
+  <div class="card-grid">
+    {% for recipe in suggestions %}
+      <div class="recipe-card">
+        {# A picture of the dish. Decorative only — the recipe name sits
+           right beneath it as a heading, so an empty alt keeps a screen
+           reader from reading the same name out twice. #}
+        <div class="recipe-img">
+          <img src="{{ url_for('static', filename=recipe.image) }}"
+               alt="" loading="lazy" width="400" height="210">
+        </div>
+
+        <div class="recipe-body">
+        <div class="recipe-head">
+          <div>
+            <h3>{{ recipe.name }}</h3>
+            <span class="muted small">{{ recipe.category }}</span>
+          </div>
+          <span class="recipe-time">⏱ {{ recipe.cooking_time }} {{ t('soon.min') }}</span>
+        </div>
+
+        <span class="pill pill-fresh">
+          {{ t('soon.uses') }} {{ recipe.match_count }} {{ t('soon.of_your_items') }}
+        </span>
+
+        <div class="recipe-section-label">{{ t('soon.ingredients') }}</div>
+        <div class="ingredient-tags">
+          {% for ing in recipe.ingredient_list %}
+            <span class="tag {% if ing|lower in recipe.matched %}tag-match{% endif %}">{{ ing }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="recipe-section-label">{{ t('soon.method') }}</div>
+        <ol class="steps-list">
+          {% for step in recipe.step_list %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% elif urgent %}
+<section class="section">
+  <div class="empty">
+    <div class="empty-icon" aria-hidden="true">🍳</div>
+    <h3>{{ t('soon.no_recipes') }}</h3>
+    <p>{{ t('soon.no_recipes_text') }}</p>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

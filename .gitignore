@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Flask instance folder — holds the SQLite database and the secret key
+instance/
+
+# Uploaded share photos (user content, not source)
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

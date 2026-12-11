@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Inventory — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('inv.title') }}</h1>
+    <p>{{ items|length }} {{ t('inv.items_shown') }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('inventory.add') }}">+ {{ t('btn.add_food') }}</a>
+</div>
+
+<!-- ── Search and filters ──────────────────────────────────────── -->
+<form class="filter-bar" method="get" data-autosubmit>
+  <div class="form-group">
+    <label for="q">{{ t('inv.search') }}</label>
+    {# autocomplete="off" — "q" is the most common search-field name on the
+       web, so without this the box offers every search you have ever typed
+       on any other site. #}
+    <input type="text" id="q" name="q" value="{{ filters.q }}" autocomplete="off"
+           placeholder="{{ t('inv.search_placeholder') }}">
+  </div>
+
+  <div class="form-group">
+    <label for="category">{{ t('inv.category') }}</label>
+    <select id="category" name="category">
+      <option value="">{{ t('inv.all_categories') }}</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ t('cat.' ~ c) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="status">{{ t('table.status') }}</label>
+    <select id="status" name="status">
+      <option value="">{{ t('inv.any_status') }}</option>
+      <option value="fresh"         {% if filters.status == 'fresh' %}selected{% endif %}>{{ t('status.fresh') }}</option>
+      <option value="expiring_soon" {% if filters.status == 'expiring_soon' %}selected{% endif %}>{{ t('status.expiring_soon') }}</option>
+      <option value="expired"       {% if filters.status == 'expired' %}selected{% endif %}>{{ t('status.expired') }}</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="storage">{{ t('inv.storage') }}</label>
+    <select id="storage" name="storage">
+      <option value="">{{ t('inv.anywhere') }}</option>
+      {% for s in storage_locations %}
+        <option value="{{ s }}" {% if filters.storage == s %}selected{% endif %}>{{ t('store.' ~ s) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="show">{{ t('inv.show') }}</label>
+    <select id="show" name="show">
+      <option value="active"   {% if filters.show == 'active' %}selected{% endif %}>{{ t('inv.show_active') }}</option>
+      <option value="consumed" {% if filters.show == 'consumed' %}selected{% endif %}>{{ t('inv.show_consumed') }}</option>
+      <option value="all"      {% if filters.show == 'all' %}selected{% endif %}>{{ t('inv.show_all') }}</option>
+    </select>
+  </div>
+
+  <div class="form-group" style="flex:0 0 auto">
+    <label>&nbsp;</label>
+    <div style="display:flex;gap:.5rem">
+      <button class="btn btn-primary" type="submit">{{ t('btn.search') }}</button>
+      <a class="btn btn-outline" href="{{ url_for('inventory.index') }}">{{ t('btn.reset') }}</a>
+    </div>
+  </div>
+</form>
+
+<!-- ── Results ─────────────────────────────────────────────────── -->
+{% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ t('table.food') }}</th>
+          <th>{{ t('table.quantity') }}</th>
+          <th>{{ t('table.storage') }}</th>
+          <th>{{ t('table.expiry') }}</th>
+          <th>{{ t('table.cost') }}</th>
+          <th>{{ t('table.status') }}</th>
+          <th class="text-right">{{ t('table.actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <div class="cell-name">{{ item.name }}</div>
+            <div class="cell-sub">
+              {{ t('cat.' ~ item.category) }}{% if item.notes %} · {{ item.notes|truncate(42) }}{% endif %}
+            </div>
+          </td>
+          <td>{{ item.quantity|round(2)|int if item.quantity == item.quantity|round(0) else item.quantity }} {{ item.unit }}</td>
+          <td>{{ t('store.' ~ item.storage_location) }}</td>
+          <td>
+            {{ item.expiry_date }}
+            <div class="cell-sub">{{ item.days_text }}</div>
+          </td>
+          <td>₹{{ '%.0f'|format(item.estimated_cost) }}</td>
+          <td>
+            {% if item.is_consumed %}
+              <span class="pill pill-collected">{{ t('status.used') }}</span>
+            {% else %}
+              <span class="pill pill-{{ item.status }}">{{ t('status.' ~ item.status) }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="cell-actions">
+              {% if not item.is_consumed %}
+                <form method="post" action="{{ url_for('inventory.mark_used', item_id=item.id) }}" class="inline-form">
+                  <button class="btn btn-secondary btn-sm" type="submit" title="{{ t('btn.mark_used') }}">{{ t('btn.used') }}</button>
+                </form>
+              {% endif %}
+              <a class="btn btn-outline btn-sm" href="{{ url_for('inventory.edit', item_id=item.id) }}">{{ t('btn.edit') }}</a>
+              <form method="post" action="{{ url_for('inventory.delete', item_id=item.id) }}"
+                    class="inline-form" data-confirm="Delete {{ item.name }}? This cannot be undone.">
+                <button class="btn btn-danger btn-sm" type="submit">{{ t('btn.delete') }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <div class="empty-icon" aria-hidden="true">🧺</div>
+    <h3>{{ t('inv.no_food') }}</h3>
+    <p>
+      {% if filters.q or filters.category or filters.status or filters.storage %}
+        {{ t('inv.no_food_filtered') }} <a href="{{ url_for('inventory.index') }}">{{ t('inv.clear_filters') }}</a>
+      {% else %}
+        {{ t('inv.no_food_empty') }}
+      {% endif %}
+    </p>
+    <a class="btn btn-primary mt-2" href="{{ url_for('inventory.add') }}">+ {{ t('btn.add_food') }}</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Food Waste Management and Expiry Management System{% endblock %}
+
+{% block body %}
+<main>
+  <!-- ── Hero ──────────────────────────────────────────────────── -->
+  <section class="hero">
+    {# .container and .hero-inner are nested, not combined on one element —
+       together on the same div the narrower max-width would inherit
+       .container's auto margins and centre the hero against every other
+       left-aligned section on the page. #}
+    <div class="container">
+    <div class="hero-inner">
+      <span class="eyebrow">{{ t('app.full_name') }}</span>
+      <h1>{{ t('landing.headline') }}</h1>
+      <p class="tagline">{{ t('app.tagline') }}</p>
+      <p class="lede">{{ t('landing.lede') }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.signup') }}">{{ t('landing.cta_signup') }}</a>
+        <a class="btn btn-outline btn-lg" href="{{ url_for('auth.login') }}">{{ t('nav.login') }}</a>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <!-- ── How it works ────────────────────────────────────────── -->
+    <section class="section" id="how">
+      <div class="section-title"><h2>{{ t('landing.how_title') }}</h2></div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>{{ t('landing.step1') }}</h3>
+          <p>{{ t('landing.step1_text') }}</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>{{ t('landing.step2') }}</h3>
+          <p>{{ t('landing.step2_text') }}</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>{{ t('landing.step3') }}</h3>
+          <p>{{ t('landing.step3_text') }}</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>{{ t('landing.step4') }}</h3>
+          <p>{{ t('landing.step4_text') }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Benefits ────────────────────────────────────────────── -->
+    <section class="section">
+      <div class="section-title"><h2>{{ t('landing.why_title') }}</h2></div>
+      <div class="benefits">
+        <div class="benefit">
+          <div class="benefit-icon" aria-hidden="true">♻️</div>
+          <h3>{{ t('landing.benefit1') }}</h3>
+          <p>{{ t('landing.benefit1_text') }}</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-icon" aria-hidden="true">💰</div>
+          <h3>{{ t('landing.benefit2') }}</h3>
+          <p>{{ t('landing.benefit2_text') }}</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-icon" aria-hidden="true">🤝</div>
+          <h3>{{ t('landing.benefit3') }}</h3>
+          <p>{{ t('landing.benefit3_text') }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Closing CTA ─────────────────────────────────────────── -->
+    <section class="section">
+      <div class="cta-band">
+        <h2>{{ t('landing.cta_title') }}</h2>
+        <p>{{ t('landing.cta_text') }}</p>
+        <a class="btn btn-secondary btn-lg" href="{{ url_for('auth.signup') }}">{{ t('landing.cta_button') }}</a>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}My Requests &amp; Listings — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('req.title') }}</h1>
+    <p>{{ t('req.sub') }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('community.share') }}">+ {{ t('btn.share_food') }}</a>
+</div>
+
+<!-- ── Requests for MY listings (I am the donor) ───────────────── -->
+<section>
+  <div class="section-title"><h2>{{ t('req.incoming') }}</h2></div>
+  {% if incoming %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ t('table.food') }}</th><th>{{ t('table.requested_by') }}</th><th>{{ t('table.message') }}</th><th>{{ t('table.status') }}</th>
+            <th class="text-right">{{ t('table.action') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in incoming %}
+          <tr>
+            <td class="cell-name">{{ r['food_name'] }}</td>
+            <td>{{ r['requester_name'] }}</td>
+            <td class="muted small">{{ r['message'] or '—' }}</td>
+            <td><span class="pill pill-{{ r['status'] }}">{{ t('state.' ~ r['status']) }}</span></td>
+            <td>
+              <div class="cell-actions">
+                {% if r['status'] == 'pending' %}
+                  <form method="post" action="{{ url_for('community.update_request', request_id=r['id'], action='accept') }}" class="inline-form">
+                    <button class="btn btn-primary btn-sm" type="submit">{{ t('btn.accept') }}</button>
+                  </form>
+                  <form method="post" action="{{ url_for('community.update_request', request_id=r['id'], action='reject') }}" class="inline-form">
+                    <button class="btn btn-outline btn-sm" type="submit">{{ t('btn.decline') }}</button>
+                  </form>
+                {% elif r['status'] == 'accepted' %}
+                  <form method="post" action="{{ url_for('community.update_request', request_id=r['id'], action='collected') }}" class="inline-form">
+                    <button class="btn btn-secondary btn-sm" type="submit">{{ t('btn.mark_collected') }}</button>
+                  </form>
+                {% else %}
+                  <span class="muted small">{{ t('req.no_action') }}</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon" aria-hidden="true">📭</div>
+      <h3>{{ t('req.no_incoming') }}</h3>
+      <p>{{ t('req.no_incoming_text') }}</p>
+    </div>
+  {% endif %}
+</section>
+
+<!-- ── Requests I have made ────────────────────────────────────── -->
+<section class="section">
+  <div class="section-title"><h2>{{ t('req.outgoing') }}</h2></div>
+  {% if outgoing %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>{{ t('table.food') }}</th><th>{{ t('table.donor') }}</th><th>{{ t('table.pickup') }}</th><th>{{ t('table.status') }}</th></tr>
+        </thead>
+        <tbody>
+          {% for r in outgoing %}
+          <tr>
+            <td class="cell-name">{{ r['food_name'] }}</td>
+            <td>{{ r['donor_name'] }}</td>
+            <td class="muted small">{{ r['pickup_location'] }}</td>
+            <td><span class="pill pill-{{ r['status'] }}">{{ t('state.' ~ r['status']) }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon" aria-hidden="true">🔎</div>
+      <h3>{{ t('req.no_outgoing') }}</h3>
+      <p>{{ t('req.no_outgoing_text') }}</p>
+      <a class="btn btn-primary mt-2" href="{{ url_for('community.index') }}">{{ t('req.browse') }}</a>
+    </div>
+  {% endif %}
+</section>
+
+<!-- ── Everything I have listed ────────────────────────────────── -->
+<section class="section">
+  <div class="section-title"><h2>{{ t('req.my_listings') }}</h2></div>
+  {% if my_listings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>{{ t('table.food') }}</th><th>{{ t('table.quantity') }}</th><th>{{ t('table.pickup') }}</th><th>{{ t('table.expiry') }}</th><th>{{ t('table.status') }}</th><th class="text-right">{{ t('table.action') }}</th></tr>
+        </thead>
+        <tbody>
+          {% for s in my_listings %}
+          <tr>
+            <td class="cell-name">{{ s.food_name }}</td>
+            <td>{{ s.quantity }}</td>
+            <td class="muted small">{{ s.pickup_location }}</td>
+            <td>{{ s.expiry_date }}<div class="cell-sub">{{ s.days_text }}</div></td>
+            <td><span class="pill pill-{{ s.status }}">{{ t('state.' ~ s.status) }}</span></td>
+            <td>
+              <div class="cell-actions">
+                <form method="post" action="{{ url_for('community.delete_share', share_id=s.id) }}"
+                      class="inline-form" data-confirm="Remove this listing?">
+                  <button class="btn btn-danger btn-sm" type="submit">{{ t('btn.remove') }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon" aria-hidden="true">🥘</div>
+      <h3>{{ t('req.no_listings') }}</h3>
+      <p>{{ t('req.no_listings_text') }}</p>
+      <a class="btn btn-primary mt-2" href="{{ url_for('community.share') }}">+ {{ t('btn.share_food') }}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

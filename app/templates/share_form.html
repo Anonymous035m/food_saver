@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Share Food — Food Waste Management and Expiry Management System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('comm.share_title') }}</h1>
+    <p>{{ t('comm.share_sub') }}</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('community.index') }}">← {{ t('comm.back_to_community') }}</a>
+</div>
+
+<div class="card card-pad-lg">
+  {# enctype is required for the optional photo — without it the file
+     never reaches the server, only its filename does. #}
+  {# autocomplete="off" — same reason as the Add Food form: without it the
+     browser offers values typed into same-named fields on other sites. #}
+  <form method="post" enctype="multipart/form-data" novalidate autocomplete="off">
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="food_name">{{ t('form.food_name') }} *</label>
+        <input type="text" id="food_name" name="food_name" value="{{ form.food_name }}"
+               required autofocus autocomplete="off"
+               placeholder="e.g. Home-made vegetable curry">
+      </div>
+
+      <div class="form-group">
+        <label for="food_quantity">{{ t('form.quantity') }} *</label>
+        <input type="text" id="food_quantity" name="food_quantity" value="{{ form.quantity }}"
+               required autocomplete="off" placeholder="e.g. 2 boxes, serves 4">
+      </div>
+
+      <div class="form-group">
+        <label for="category">{{ t('form.category') }} *</label>
+        <select id="category" name="category">
+          {% for c in categories %}
+            <option value="{{ c }}" {% if form.category == c %}selected{% endif %}>{{ t('cat.' ~ c) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="expiry_date">{{ t('comm.best_before_label') }} *</label>
+        <input type="date" id="expiry_date" name="expiry_date" value="{{ form.expiry_date }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="image">{{ t('comm.photo') }} <span class="label-hint">{{ t('form.optional') }}</span></label>
+        <input type="file" id="image" name="image" accept="image/*">
+      </div>
+
+      <div class="form-group full">
+        <label for="pickup_location">{{ t('comm.pickup_location') }} *</label>
+        <input type="text" id="pickup_location" name="pickup_location"
+               value="{{ form.pickup_location }}" required autocomplete="off"
+               placeholder="e.g. Hostel B reception, 6–8 pm">
+      </div>
+
+      <div class="form-group full">
+        <label for="description">{{ t('comm.description') }} <span class="label-hint">{{ t('form.optional') }}</span></label>
+        <textarea id="description" name="description" autocomplete="off"
+                  placeholder="Anything worth knowing — allergens, how it was stored, when to collect">{{ form.description }}</textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ t('btn.list_for_community') }}</button>
+      <a class="btn btn-outline" href="{{ url_for('community.index') }}">{{ t('btn.cancel') }}</a>
+    </div>
+  </form>
+</div>
+
+<p class="muted small mt-2">{{ t('comm.expiry_note') }}</p>
+{% endblock %}

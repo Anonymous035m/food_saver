@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+{# The lang attribute changes with the chosen language. It drives the
+   font rules in style.css and tells screen readers which language to
+   pronounce — leaving it hardcoded to "en" would have a screen reader
+   read Hindi with English pronunciation. #}
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ t('app.full_name') }}{% endblock %}</title>
+  <meta name="description" content="{{ t('app.tagline') }}">
+
+  {# Poppins for headings and buttons, Inter for body text, plus Noto for
+     Devanagari and Kannada — Poppins and Inter contain no glyphs for
+     either script, so without Noto those languages render as tofu boxes.
+
+     All four families are requested together on EVERY page, not just the
+     active language's. The language switcher always shows "हिन्दी" and
+     "ಕನ್ನಡ" whichever language you are currently reading, so loading only
+     the active script left the other two labels unrenderable.
+
+     The cost is one stylesheet request. Google Fonts splits each family
+     by unicode-range, so the browser downloads only the glyph subsets a
+     page actually paints — an English page fetches a few switcher
+     characters, not whole Indic fonts. #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a class="brand" href="{{ url_for('main.landing') }}">
+      <span class="brand-mark" aria-hidden="true">🌱</span>
+      <span>FoodSaver</span>
+    </a>
+
+    <button class="nav-toggle" aria-label="{{ t('nav.menu') }}" aria-expanded="false">☰</button>
+
+    <div class="nav-links">
+      {% if current_user %}
+        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
+           href="{{ url_for('main.dashboard') }}">{{ t('nav.dashboard') }}</a>
+        <a class="nav-link {% if request.blueprint == 'inventory' %}active{% endif %}"
+           href="{{ url_for('inventory.index') }}">{{ t('nav.inventory') }}</a>
+        <a class="nav-link {% if request.endpoint == 'main.use_it_soon' %}active{% endif %}"
+           href="{{ url_for('main.use_it_soon') }}">{{ t('nav.use_soon') }}</a>
+        <a class="nav-link {% if request.blueprint == 'community' %}active{% endif %}"
+           href="{{ url_for('community.index') }}">{{ t('nav.community') }}</a>
+        <a class="nav-link {% if request.endpoint == 'main.notifications' %}active{% endif %}"
+           data-alerts-link
+           href="{{ url_for('main.notifications') }}">
+          {{ t('nav.alerts') }}{% if unread_count %}<span class="nav-badge">{{ unread_count }}</span>{% endif %}
+        </a>
+        <a class="nav-link {% if request.endpoint == 'main.profile' %}active{% endif %}"
+           href="{{ url_for('main.profile') }}">{{ t('nav.profile') }}</a>
+      {% else %}
+        <a class="nav-link" href="{{ url_for('main.landing') }}#how">{{ t('nav.how_it_works') }}</a>
+        <a class="nav-link" href="{{ url_for('auth.login') }}">{{ t('nav.login') }}</a>
+      {% endif %}
+
+      {# ── Language switcher ──────────────────────────────────────
+         Plain links, not a <select> — they work without JavaScript and
+         each one is a normal URL the browser can bookmark. #}
+      <div class="lang-switch" role="group" aria-label="{{ t('nav.language') }}">
+        <span class="lang-icon" aria-hidden="true">🌐</span>
+        {% for lang in languages %}
+          <a class="lang-option {% if lang.code == current_lang %}active{% endif %}"
+             href="{{ url_for('main.set_language', code=lang.code) }}"
+             lang="{{ lang.code }}"
+             title="{{ lang.name }}"
+             {% if lang.code == current_lang %}aria-current="true"{% endif %}>{{ lang.native }}</a>
+        {% endfor %}
+      </div>
+
+      {% if current_user %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">{{ t('nav.logout') }}</a>
+      {% else %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.signup') }}">{{ t('nav.get_started') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% block body %}
+<main>
+  <div class="container">
+    {# Flash messages: feedback after every action #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <span aria-hidden="true">{{ '✓' if category == 'success' else '!' }}</span>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>🌱 FoodSaver — {{ t('app.tagline') }}</span>
+    <span>{{ t('app.full_name') }}</span>
+  </div>
+</footer>
+
+{# ── Pop-up notification stack ──────────────────────────────────────
+   Lives outside <main> so it is fixed to the viewport and unaffected by
+   page scrolling. `data-poll-url` is only emitted when someone is logged
+   in — that absence is what tells toasts.js not to poll. #}
+<div id="toast-stack"
+     class="toast-stack"
+     aria-live="polite"
+     aria-atomic="false"
+     {% if current_user %}
+       data-poll-url="{{ url_for('main.poll_notifications') }}"
+       data-alerts-url="{{ url_for('main.notifications') }}"
+     {% endif %}></div>
+
+<script>
+  window.TOAST_STRINGS = {
+    view:    {{ t('toast.view')    | tojson }},
+    dismiss: {{ t('toast.dismiss') | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/toasts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
